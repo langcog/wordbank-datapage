@@ -10,13 +10,12 @@ the Django + Shiny stack ([wordbank](https://github.com/langcog/wordbank),
 ## Architecture
 
 ```
-wordbank MySQL (RDS)  --etl/extract_wordbank.R-->  data/*.parquet
-data/*.parquet        --etl/upload_redivis.R--->   Redivis: datapages.wordbank (new version)
-Redivis               --lazy per-instrument load-->  Quarto/OJS site (GitHub Pages)
+raw contributed data --langcog/wordbank-import-->  Redivis: datapages.wordbank `next` (core tables)
+Redivis `next`       --etl/ (this repo)-------->   derived tables, audit, release
+Redivis (released)   --etl/write_site_slices.R-->  slices/ --> Quarto/OJS site (GitHub Pages)
 ```
 
-New data continues to enter the MySQL database through the existing wordbank import
-pipeline; a data release = re-running the ETL, which publishes a new Redivis version.
+See [docs/RELEASING.md](docs/RELEASING.md) for the release workflow.
 
 ## Tables
 
@@ -41,13 +40,10 @@ Derived (power the site's visualizations):
 | `uni_lemma_summaries` | language × uni_lemma × age × measure → proportion | uni_lemmas app (`all_prop_data.feather`) |
 | `vocab_summaries` | instrument × measure × age → empirical quantiles | vocab_norms app (model fits deferred) |
 
-## ETL
+## ETL and releases
 
-```sh
-# credentials: put REDIVIS_API_TOKEN=... in .secrets (gitignored)
-Rscript etl/extract_wordbank.R          # full extraction (~89 instruments)
-Rscript etl/extract_wordbank.R --test   # smoke test on a few small instruments
-Rscript etl/upload_redivis.R            # push data/ to Redivis as a new version
-```
-
-Requires R packages: `wordbankr` (>= 1.0), `redivis`, `arrow`, `tidyverse`.
+New data are imported into the unreleased `next` version of the Redivis dataset by
+[langcog/wordbank-import](https://github.com/langcog/wordbank-import). Recomputing the
+derived tables, auditing the candidate and releasing it are done here: see
+[docs/RELEASING.md](docs/RELEASING.md). `etl/extract_wordbank.R` is the original
+extraction from the legacy MySQL database and is no longer part of a release.

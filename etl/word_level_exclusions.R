@@ -3,5 +3,5 @@
 # downloads, which are built from the same response slices) while their
 # item-level data are known to be wrong. Their administration totals still
 # feed the vocabulary norms. Delete an entry once the import is fixed.
-#   Elison: item responses attached to the wrong items (langcog/wordbank-import#10)
-word_level_exclude <- c("Elison")
+# (Elison was listed here 2026-10-19..21 for langcog/wordbank-import#10.)
+word_level_exclude <- character(0)
